@@ -1,0 +1,15 @@
+# GitHub Pages metadata for jekyll-seo-tag.
+# This only supplies share-preview metadata (description + image / large card).
+# It does NOT set a theme or layout, so the default GitHub Pages rendering of README.md is unchanged.
+
+description: >-
+  What happened to working AWS access keys left where automated scanners would find them:
+  how fast they were used, what was tried with them, and how far it got, over ten days in
+  December 2026.
+
+# Default social-preview image for every page (the generated card at the repo root).
+defaults:
+  - scope:
+      path: ""
+    values:
+      image: https://its-pickle-rickk.github.io/AWS-canary/card.png
