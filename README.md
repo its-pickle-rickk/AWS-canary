@@ -155,7 +155,15 @@ Networks used by the checker described above:
 | `85.203.45.0/24` | announced by M247 Europe (AS9009) | up to 17 December 2026 |
 | `173.239.216.0/24` | announced by F.N.S. Holdings (AS206092) | 17 to 22 December 2026 |
 
-These are shared VPN exit ranges. Other people use them, and their presence in a log is a prompt to look, not proof of abuse. I list no single addresses.
+These are shared VPN exit ranges. Other people use them, and their presence in a log is a prompt to look, not proof of abuse.
+
+The collector, the most frequent first user described above:
+
+| Address | Network | Seen |
+|---|---|---|
+| `78.153.140.80` | announced by HOSTGLOBAL.PLUS (AS202306) | 13 to 23 December 2026 |
+
+This is a rented hosting server used for this activity. It shows no public service of its own, it ran this one job at all hours for the whole period, and it sits in the same /24 as four addresses doing the same thing that I listed in my earlier report on LLMjacking. I cannot tell whether whoever rents the server is the one running the job. I list no other single address.
 
 ## Limits
 
