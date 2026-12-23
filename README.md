@@ -4,7 +4,7 @@
 
 **In short.** I left working AWS access keys where automated scanners would find them, with a policy that lets a key log in and do nothing that matters. Over ten days in December 2026 I recorded what was done with them.
 
-- **Speed.** Half of the keys were first used within about 25 minutes of being put out, and about 94% within an hour. One automated tool, polling on a fixed schedule, was first on about six in ten keys and dominates that timing, so the figure is not a measure of how fast attackers in general find a key.
+- **Speed.** About two thirds of the keys were first used within half an hour of being put out, and about nine in ten within the hour. One automated tool was first on about six in ten keys and dominates the timing, so these figures are not a measure of how fast attackers in general find a key.
 - **Many hands.** The first user is fast and automated. More source addresses arrive over the following hours. That may be keys being passed on or sold, or more scanners finding the same bait; the record does not settle which.
 - **What they want.** Most of the activity was attempts to run AI models on my account: about 2,800 attempts from 174 addresses. Checks of email-sending capacity and attempts to create new users came next.
 - **What they got.** No call that costs money, sends anything or changes the account was seen to succeed. What returned an answer was free: reads, listings and a request for temporary credentials that can do no more than the key itself.
@@ -20,19 +20,13 @@ Keys were replaced many times during the period, so the figures below are across
 
 What I recorded is the account's own audit log: every API call made with a key, with its source address, the client software it reported, and the result. Calls I made myself are left out. The period is 13 to 23 December 2026, about ten days, and holds about 5,000 calls from 328 different source addresses.
 
-## Used within minutes
+## Used within the hour
 
-**From exposure to first use: a median of about 25 minutes.** The middle half of keys were first used between 19 and 35 minutes after exposure. The fastest was used after about a minute, the slowest after about an hour and three quarters. About 8% were used within ten minutes and about 94% within the hour.
+**About two thirds of the keys were first used within half an hour of being put out, and about nine in ten within the hour.** Earlier versions of this report gave a median, a breakdown by ten-minute bands and a chart. I have taken them out: they were more exact than this measurement deserves, for the reason given below.
 
 The clock starts when I put a key out, not when anyone found it. So each time is the wait to be found plus the delay before use, and across all keys I cannot separate the two.
 
-| Minutes from exposure to first use | 0–10 | 10–20 | 20–30 | 30–40 | 40–50 | 50–60 | over 60 |
-|---|---|---|---|---|---|---|---|
-| Share of keys, rounded | 8% | 19% | 40% | 14% | 3% | 11% | 6% |
-
-![Column chart of the share of keys first used in each time band after exposure, from the table above; the tallest column is 20 to 30 minutes at about 40%.](first-use.png)
-
-**One tool shapes the distribution.** A single address was the first user of about six in ten keys. It polls on a fixed schedule, and its timing dominates the figures above. They describe that tool, and how my bait was set up, more than they describe attackers in general. Read them as "most keys were used within about half an hour", not as a benchmark of speed.
+**One tool shapes the distribution.** A single address was the first user of about six in ten keys. One automated tool dominates the timing. The figures above describe that tool, and how my bait was set up, more than they describe attackers in general. They are not a benchmark of speed.
 
 **The fastest are several tools.** The keys used in under ten minutes were first used from five addresses. Each sent a different client name and opened with a different sequence of calls. That points to five tools, not one; a client name can be faked, and five tools need not be five people.
 
@@ -119,7 +113,7 @@ AWS detected the abuse itself and sent notices headed "Irregular AWS Access Key 
 - **The call cited was a harmless one.** In the notices I hold it was a read-only call: listing the AI models on offer in most of them, a messaging or email quota check in the others. AWS flagged the key on activity that cost nothing.
 - **No detection product is named.** The notice says only that AWS Security monitors for irregular activity, and links to AWS's general guidance on compromised credentials.
 - **Delete, not disable.** That is what the notice asks for.
-- **The notice trails the abuse.** Each notice reached me some time after the call it cites, and that call need not be the first made with the key. The keys were in use long before: half within 25 minutes.
+- **The notice trails the abuse.** Each notice reached me some time after the call it cites, and that call need not be the first made with the key. The keys were in use long before: most within the hour.
 
 Most of the notices could be matched to a key, and in each of those I had already replaced the key by the time the notice arrived. That is a fact about my set-up and says nothing about AWS's speed. The rest I have not yet checked against my records.
 
@@ -127,7 +121,7 @@ The notices led to no restriction that I could see: the account kept working nor
 
 ## What a defender can take from this
 
-- **Assume a leaked key is used within the hour.** Half were used within 25 minutes. A response measured in days comes after the event.
+- **Assume a leaked key is used within the hour.** Here, about nine in ten were. A response measured in days comes after the event.
 - **The first calls are recognisable.** An identity check, then model-invocation attempts and quota checks spread over three regions and several addresses within seconds, from a key that has never done that before. Alert on that pattern, not on spend.
 - **Watch for new users and policies.** The most frequent first user's first move was to create a user. On a key with the rights, revoking the key would not remove that user.
 - **A locked key makes a safe tripwire, if the lock is tested.** A key that can identify itself and list models looks alive to a checker. Mine did not refuse model calls by its own policy until shortly before this period, which I found only by reading the errors. Test the policy against the calls you fear before putting the key out.
