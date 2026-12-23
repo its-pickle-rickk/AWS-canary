@@ -4,7 +4,7 @@
 
 **In short.** I left working AWS access keys where automated scanners would find them, with a policy that lets a key log in and do nothing that matters. Over ten days in December 2026 I recorded what was done with them.
 
-- **Speed.** Half of the keys were first used within about 25 minutes of being put out, and about 94% within an hour. One automated collector was first on about six in ten keys and sets much of that figure. Where someone else was first, the median was about 21 minutes.
+- **Speed.** Half of the keys were first used within about 25 minutes of being put out, and about 94% within an hour. One automated tool, polling on a fixed schedule, was first on about six in ten keys and dominates that timing, so the figure is not a measure of how fast attackers in general find a key.
 - **Many hands.** The first user is fast and automated. More source addresses arrive over the following hours. That may be keys being passed on or sold, or more scanners finding the same bait; the record does not settle which.
 - **What they want.** Most of the activity was attempts to run AI models on my account: about 2,800 attempts from 174 addresses. Checks of email-sending capacity and attempts to create new users came next.
 - **What they got.** No call that costs money, sends anything or changes the account was seen to succeed. What returned an answer was free: reads, listings and a request for temporary credentials that can do no more than the key itself.
@@ -24,7 +24,7 @@ What I recorded is the account's own audit log: every API call made with a key, 
 
 **From exposure to first use: a median of about 25 minutes.** The middle half of keys were first used between 19 and 35 minutes after exposure. The fastest was used after about a minute, the slowest after about an hour and three quarters. About 8% were used within ten minutes and about 94% within the hour.
 
-The clock starts when I put a key out, not when anyone found it. So each time is the wait to be found plus the delay before use, and across all keys I cannot separate the two. The one case I could separate, below, suggests most of it is the wait.
+The clock starts when I put a key out, not when anyone found it. So each time is the wait to be found plus the delay before use, and across all keys I cannot separate the two.
 
 | Minutes from exposure to first use | 0–10 | 10–20 | 20–30 | 30–40 | 40–50 | 50–60 | over 60 |
 |---|---|---|---|---|---|---|---|
@@ -32,11 +32,11 @@ The clock starts when I put a key out, not when anyone found it. So each time is
 
 ![Column chart of the share of keys first used in each time band after exposure, from the table above; the tallest column is 20 to 30 minutes at about 40%.](first-use.png)
 
-**One collector shapes the distribution.** A single address was the first user of about six in ten keys. Its own times are tightly bunched: a median of about 26 minutes, with the middle half between about 25 and 37. It was first on about three quarters of the keys in the 20 to 30 minute band and about seven in ten of those in the 50 to 60 minute band. That looks like a tool on a fixed schedule, so the two peaks say more about that tool's timetable than about attackers in general. On the keys where another address was first, the median was about 21 minutes and the middle half ran from about 13 to 34.
+**One tool shapes the distribution.** A single address was the first user of about six in ten keys. It polls on a fixed schedule, and its timing dominates the figures above. They describe that tool, and how my bait was set up, more than they describe attackers in general. Read them as "most keys were used within about half an hour", not as a benchmark of speed.
 
 **The fastest are several tools.** The keys used in under ten minutes were first used from five addresses. Each sent a different client name and opened with a different sequence of calls. That points to five tools, not one; a client name can be faked, and five tools need not be five people.
 
-**One case followed end to end: about four minutes.** In a single case I could trace both ends. An automated scanner fetched the file holding a key, and the key was first used about four minutes later. That is one example and not a typical value. It is the only one for two reasons. I can rarely tie a fetch to one key. And collectors commonly fetch from one address and use the key from another: three in four first users had never fetched a bait file from me under the address they used the key from.
+**I could not follow a key from fetch to use.** I can rarely tie a fetch to one key, and tools commonly fetch from one address and use the key from another: three in four first users had never fetched a bait file from me under the address they used the key from. An earlier version of this report described one case as followed end to end in about four minutes. On a second look it was a fetch by one address followed by a use from a different one, which could be coincidence, and I withdraw it.
 
 **Then the others arrive.** Most keys were used from one or two source addresses. Counting every pairing of a key and an address, an address's first call on a key came a median of about an hour and forty minutes after the key was exposed, and some came many hours later. One key drew over a hundred addresses, about two-thirds of them a single pool of VPN or proxy exits running one client, about one call each. That pool is separate from the checker described below.
 
