@@ -1,6 +1,6 @@
 # What happens to a leaked AWS key
 
-*Phoenix A honeypot project · published 23 December 2026, revised 23 December 2026 · all dates UTC*
+*Phoenix A honeypot project · by its-pickle-rickk · published 23 December 2026, revised 23 December 2026 · all dates UTC*
 
 **In short.** I left working AWS access keys where automated scanners would find them, with a policy that lets a key log in and do nothing that matters. Over ten days in December 2026 I recorded what was done with them.
 
@@ -32,7 +32,7 @@ The clock starts when I put a key out, not when anyone found it. So each time is
 
 **I could not follow a key from fetch to use.** I can rarely tie a fetch to one key, and tools commonly fetch from one address and use the key from another: three in four first users had never fetched a bait file from me under the address they used the key from. An earlier version of this report described one case as followed end to end in about four minutes. On a second look it was a fetch by one address followed by a use from a different one, which could be coincidence, and I withdraw it.
 
-**Then the others arrive.** Most keys were used from one or two source addresses. Counting every pairing of a key and an address, an address's first call on a key came a median of about an hour and forty minutes after the key was exposed, and some came many hours later. One key drew over a hundred addresses, about two-thirds of them a single pool of VPN or proxy exits running one client, about one call each. That pool is separate from the checker described below.
+**Then the others arrive.** Most keys were used from one or two source addresses. Later addresses kept arriving for hours after a key was put out. One key drew over a hundred addresses, about two-thirds of them a single pool of VPN or proxy exits running one client, about one call each. That pool is separate from the checker described below.
 
 I read this as two waves: a fast automated first user, then a wider set of sources over the following hours. There are three ways to explain the second wave, and I cannot choose between them.
 
@@ -53,9 +53,11 @@ I read this as two waves: a fast automated first user, then a wider set of sourc
 
 Figures are rounded, so the rows do not add exactly to the total.
 
-**Running AI models on someone else's account** is the largest use by far: about 3,000 calls to the AI model service from 217 of the 328 addresses. About 2,800 of those calls were attempts to run a model, from 174 addresses. This is often called LLMjacking: the thief's model usage is billed to the key's owner. The attempts were spread over three regions, about a third each, though about eight in ten addresses kept to one region.
+![Bar chart of the calls in the table above: about 2,800 attempts to run an AI model, about 840 email checks, about 490 other calls, about 340 identity checks, about 310 attempts to create users or policies and about 110 model listings.](what-they-tried.png)
 
-**One client pattern is more than half of it.** Two listing calls (`ListFoundationModels` and `ListInferenceProfiles`), then a fixed burst of some dozens of `Converse` calls spread evenly over three regions, always from one of two versions of the AWS SDK for Python. It ran from 63 addresses on consumer, mobile and hosting networks and made more than half of all the AI-service calls.
+**Running AI models on someone else's account** is the largest use by far: about 3,000 calls to the AI model service from 217 of the 328 addresses. About 2,800 of those calls were attempts to run a model, from 174 addresses. This is often called LLMjacking: the thief's model usage is billed to the key's owner. Taken together the attempts fell about a third each on three regions, but about eight in ten addresses kept to a single one.
+
+**One client pattern is more than half of it.** Two listing calls (`ListFoundationModels` and `ListInferenceProfiles`), then, from about half of the addresses, a fixed burst of some dozens of `Converse` calls in one region, always from one of two versions of the AWS SDK for Python. A few addresses ran the burst in three regions at once. The pattern ran from 63 addresses, mostly on consumer and hosting networks, and made more than half of all the AI-service calls.
 
 **Email.** The next most common aim was to find out how much email the account could send and from which addresses, which is what someone does before using an account to send spam or phishing.
 
@@ -63,21 +65,21 @@ Figures are rounded, so the rows do not add exactly to the total.
 
 **The most frequent first user goes straight for persistence.** One automated source, a single address, was the first to use about six in ten of all keys. Its first call on a key is always an attempt to create a new user in the account (`CreateUser`), before even an identity check, followed by a look at the verified email senders (`ListVerifiedEmailAddresses`).
 
-**One source visibly does both jobs.** A separate source scans for exposed key files and uses the keys itself, mainly for identity and quota checks. It also made the fastest first use of all, about a minute. Others may well collect their own keys from addresses I cannot connect to them. I describe this one by behaviour only.
+**One source visibly does both jobs.** A separate source scans for exposed key files and uses the keys itself, mainly for identity and quota checks. It also made the fastest first use of all, about a minute. It fetches almost continuously, so no one fetch can be tied to one key. Others may well collect their own keys from addresses I cannot connect to them. I describe this one by behaviour only.
 
 ## How far they got
 
-No call that costs money, sends anything or changes the account was seen to succeed. No successful attempt to run a model was observed, in this period or in any earlier record I hold.
+No call that costs money, sends anything or changes the account was seen to succeed. No successful attempt to run an ordinary model call was observed, in this period or in any earlier record I hold.
 
 What did return an answer, by class: identity and account reads; the list of available AI models; a few list and describe calls, such as the names of storage buckets and the list of regions; and a request for temporary credentials (`GetSessionToken`). That call re-issues short-lived credentials for the same identity: it needs no permission and grants nothing new, so the new credentials carry the same restrictions. The federated-token call in the table (`GetFederationToken`) is a separate, privileged action, and the policy refused it. None of the answered calls is billed or changes anything. The bucket listing returns names only, and no call ever read, or even named, a bucket or anything in one.
 
-Attempts to run a model failed in two ways. Most were refused by the policy for lack of permission. The rest were rejected by the AI service at input validation, before a model runs, with the message that the model identifier supplied is invalid: the caller asked for a model name the service does not recognise. The log holds no successful model invocation. I draw "no model ran" for the second group from how the service works and from the absence of any success in the log; the log itself records only that an error came back. One limit applies. The log shows the ordinary model-invocation calls (`Converse`, `InvokeModel`) and no streaming or asynchronous invocation at all, in this period or before it. But AWS does not guarantee that this log captures every model call, so I say none was observed, not that none could have happened. The account's bill is a second check, but a partial one. When I last looked, about a week before the end of the period, it showed no charge for model use or for anything else these callers did, only a few cents unrelated to their activity. I have not seen the bill for the last week of the period.
+Attempts to run a model failed in two ways. Most were refused by the policy for lack of permission. The rest were rejected by the AI service at input validation, before a model runs, with the message that the model identifier supplied is invalid: the caller asked for a model name the service does not recognise. The log holds no successful model invocation. I draw "no model ran" for the second group from how the service works and from the absence of any success in the log; the log itself records only that an error came back. One limit applies, and it is specific. The ordinary calls (`InvokeModel`, `Converse`) appear in the log in their thousands as refused attempts, so for those the absence of any success means something. No streaming call appears at all, with any outcome. AWS's documentation says the streaming forms are recorded in the same way, which would mean nobody tried one, but my own data cannot confirm that. The documentation also says bidirectional-stream, asynchronous and agent calls are a different class of event that is not recorded by default. So my claim is limited to this: no ordinary model call succeeded. For the other kinds I saw none, and might not have seen one. The account's bill is a second check, but a partial one. When I last looked, about a week before the end of the period, it showed no charge for model use or for anything else these callers did, only a few cents unrelated to their activity. That covers only the first few days of the ten.
 
-Shortly before the period reported here, the policy did not yet refuse model calls by itself, and the calls made then failed at the service's own validation instead. The policy was tightened by the start of this period. No successful invocation was observed in either state.
+The two failures happen at different stages. The service checks the model name first and the caller's permission second. A request with an unrecognised name never reaches the policy; a request with a valid name does, and throughout this period the policy refused every one. An earlier version of this report said the policy had been tightened shortly before the period. I cannot support that. In a short stretch just before the period, every model call on record carried an unrecognised name, so the policy was never put to the test, and the record does not show what it would have done with a valid request. Nothing ran then either, but in that stretch it was the callers' mistakes that stopped them, not a refusal I can demonstrate.
 
 ## One checker, two networks
 
-One tool shows what an automated "is this key good for AI?" check looks like. It ran the same script on many of the keys. Each run was about ten calls in ten to twenty seconds, in this order: one identity check (`GetCallerIdentity`), six attempts to run a model (`Converse`, occasionally four) starting about three seconds later and spread over regions, then three email-quota checks (`GetSendQuota`). Each run was spread over three to seven addresses in a single /24 block at once.
+One tool shows what an automated "is this key good for AI?" check looks like. It ran the same script on many of the keys. Each run was about ten calls in ten to twenty seconds, in this order: one identity check (`GetCallerIdentity`), six attempts to run a model (`Converse`, occasionally four) starting about three seconds later and spread over three regions, then three email-quota checks (`GetSendQuota`). Each run was spread over three to seven addresses in a single /24 block at once.
 
 - Until 17 December it ran from `85.203.45.0/24` (announced by M247 Europe, AS9009).
 - From later on 17 December it ran from `173.239.216.0/24` (announced by F.N.S. Holdings, AS206092).
@@ -98,10 +100,10 @@ Each source address is labelled by the kind of network it sits in, from the same
 | Tor exit | 2 | 1% | under 1% | under 1% |
 | Unclear | 21 | 6% | 5% | 5% |
 
-- **Many addresses, few calls.** The VPN and proxy addresses are numerous and nearly idle. Two large pools make up most of them, at about one call per address: the checker's second network, and the separate pool that crowded onto one key. Each is one client rotating through a pool of exits, not hundreds of users.
+- **Many addresses, few calls.** The VPN and proxy addresses are numerous and nearly idle. Two large pools make up most of them: the checker's second network, at a few calls per address, and the separate pool that crowded onto one key, at about one call per address. Each is one client rotating through a pool of exits, not hundreds of users.
 - **Few addresses, most calls.** A handful of hosting servers make 60% of the calls, the most frequent first user among them.
-- **Consumer and mobile addresses are probably not people at home.** The client pattern described above ran on about seven in ten of the consumer addresses, on two of the three mobile ones and on about four in ten hosting addresses. One tool on that many kinds of network is what proxy exits on other people's connections look like. That is an inference; I verified no address, and I list none.
-- **Three mobile addresses, 5% of calls.** Two of them each made a single burst of about 110 calls, nearly all model-run attempts, with that same client pattern.
+- **Consumer and mobile addresses are probably not people at home.** The client pattern described above ran on about seven in ten of the consumer addresses, on two of the three mobile ones, on about four in ten hosting addresses and on a few others. One tool on that many kinds of network is what proxy exits on other people's connections look like. That is an inference; I verified no address, and I list none.
+- **Three mobile addresses, 5% of calls.** Two of them each made a single burst of about 110 calls in under a minute, the same client pattern run in three regions at once.
 
 So the count of addresses is not a count of people, and "64% of addresses" does not mean 64% of attackers used a VPN.
 
@@ -124,20 +126,21 @@ The notices led to no restriction that I could see: the account kept working nor
 - **Assume a leaked key is used within the hour.** Here, about nine in ten were. A response measured in days comes after the event.
 - **The first calls are recognisable.** An identity check, then model-invocation attempts and quota checks spread over three regions and several addresses within seconds, from a key that has never done that before. Alert on that pattern, not on spend.
 - **Watch for new users and policies.** The most frequent first user's first move was to create a user. On a key with the rights, revoking the key would not remove that user.
-- **A locked key makes a safe tripwire, if the lock is tested.** A key that can identify itself and list models looks alive to a checker. Mine did not refuse model calls by its own policy until shortly before this period, which I found only by reading the errors. Test the policy against the calls you fear before putting the key out.
+- **A locked key makes a safe tripwire, if the lock is tested.** A key that can identify itself and list models looks alive to a checker. But a refusal you have not seen is not a refusal you can count on: for a short stretch before this period, every model call I recorded failed for a reason of its own before my policy was ever tested. Test the policy yourself against the calls you fear before putting the key out.
 - **Do not wait for the provider's notice**, and when it comes, delete the key.
 
 ## What I did not do
 
 - I contacted no source address and visited no attacker system.
 - I ran no model and sent nothing on anyone's behalf; the keys could not.
+- I did not stop when AWS wrote. Each key a notice named was deleted, which is what the notice asks, but I went on putting out new ones for the rest of the period. That was the point of the exercise.
 
 ## Indicators
 
 Behaviour, which lasts longer than addresses:
 
-- **The checker.** On one key, inside a minute: `sts:GetCallerIdentity`, then `bedrock-runtime` `Converse` in more than one region, then repeated `ses:GetSendQuota`, from several addresses of one /24. Clients: the AWS SDK for Python, and aiobotocore for the model calls.
-- **The collector.** `iam:CreateUser` as the first call ever made with a key, then `ses:ListVerifiedEmailAddresses`.
+- **The checker.** On one key, inside a minute: `sts:GetCallerIdentity`, then `bedrock-runtime` `Converse` across three regions, then repeated `ses:GetSendQuota`, from several addresses of one /24. Clients: the AWS SDK for Python, and aiobotocore for the model calls.
+- **The most frequent first user.** `iam:CreateUser` as the first call ever made with a key, then `ses:ListVerifiedEmailAddresses`.
 - **The bulk model user.** `ListFoundationModels` and `ListInferenceProfiles`, then within minutes dozens of `Converse` calls over several regions, from a key never seen before.
 
 Client names are easy to change, so key rules on the sequence of calls.
@@ -151,13 +154,13 @@ Networks used by the checker described above:
 
 These are shared VPN exit ranges. Other people use them, and their presence in a log is a prompt to look, not proof of abuse.
 
-The collector, the most frequent first user described above:
+The most frequent first user described above:
 
 | Address | Network | Seen |
 |---|---|---|
 | `78.153.140.80` | announced by HOSTGLOBAL.PLUS (AS202306) | 13 to 23 December 2026 |
 
-This is a rented hosting server used for this activity. It shows no public service of its own, it ran this one job at all hours for the whole period, and it sits in the same /24 as four addresses doing the same thing that I listed in my earlier report on LLMjacking. I cannot tell whether whoever rents the server is the one running the job. I list no other single address.
+This is a rented hosting server used for this activity. Public internet-scan data shows no public service on it; I did not probe it myself. It ran this one job at all hours for the whole period, and it sits in the same /24 as four addresses doing the same thing that I listed in [an earlier report on LLMjacking](https://its-pickle-rickk.github.io/LLMjacking_report1126/). It never fetched a bait file from me, so I do not know where it gets its keys. I cannot tell whether whoever rents the server is the one running the job. I list no other single address.
 
 ## Limits
 
@@ -165,4 +168,4 @@ This is a rented hosting server used for this activity. It shows no public servi
 - Keys were short-lived. Anyone slow to use a key, including anyone who bought one later, found it dead and left no record. The second wave described above is therefore undercounted, and by how much I cannot measure.
 - Network labels come from a routing database and network names, and are judgments.
 - The fetch record can tie a fetch to a use only by address.
-- Results are as recorded in the account's audit log, which is not guaranteed to hold every model call and showed no streaming or asynchronous ones. The bill, last checked about a week before the period ended, showed no usage charges. That supports the log, but it is a total, not a record of each call, and it does not cover the last week.
+- Results are as recorded in the account's audit log. It demonstrably records the ordinary model calls. It shows no streaming, bidirectional or asynchronous call at all, and for those kinds I cannot show it would have. The bill, last checked about a week before the period ended, showed no usage charges. That supports the log for the first few days only, and it is a total, not a record of each call.
